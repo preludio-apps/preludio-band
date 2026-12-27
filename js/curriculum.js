@@ -111,7 +111,7 @@ const CURRICULUM = {
         accidental: null,
         freq: 349.23,
         fingeringState: [false, false, false],
-        description: 'G — open, no valves. Step up from F.',
+        description: 'G — open, no valves.',
         prompt: 'No valves. Buzz a steady, centred pitch.'
       },
       {
@@ -1218,8 +1218,8 @@ const CURRICULUM = {
         accidental: null,
         freq: 174.61,
         fingeringState: 1,
-        description: 'F — 1st position, the third harmonic. Step up from Eb.',
-        prompt: '1st position. F is the 3rd harmonic. Faster air than the low notes.'
+        description: 'F — 1st position, the third harmonic.',
+        prompt: '1st position. F is the 3rd harmonic.'
       },
       {
         id: 'tb-song-3', type: 'song',
@@ -1586,8 +1586,8 @@ const CURRICULUM = {
         accidental: null,
         freq: 174.61,
         fingeringState: [false, false, false],
-        description: 'F — open, the 3rd harmonic. Step up from Eb.',
-        prompt: 'No valves. F is the 3rd harmonic. Faster air.'
+        description: 'F — open, the 3rd harmonic.',
+        prompt: 'No valves. F is the 3rd harmonic.'
       },
       {
         id: 'eu-6',
@@ -1766,8 +1766,8 @@ const CURRICULUM = {
         accidental: null,
         freq: 87.31,
         fingeringState: [false, false, false],
-        description: 'F — open, the 3rd harmonic of the Bb bugle. Step up from Eb.',
-        prompt: 'No valves. Faster air than the low notes.'
+        description: 'F — open, the 3rd harmonic of the Bb bugle.',
+        prompt: 'No valves.'
       },
       {
         id: 'tu-6',

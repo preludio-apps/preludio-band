@@ -13,25 +13,42 @@ function check(cond, msg) {
   else { fail++; console.log('  FAIL: ' + msg); }
 }
 
-// 1. Degree-1 is taught first for every instrument, so a degree-5 open note
-//    must never describe itself as "your first note" (that is degree 1's job).
-const brass = ['trumpet', 'trombone', 'euphonium', 'tuba'];
-for (const instId of brass) {
-  const inst = CURRICULUM[instId];
-  const byId = {};
-  for (const l of inst.lessons || []) byId[l.id] = l;
-  const first = (inst.lessons || []).find(l => !l.type && l.degree === 1 && !(l.alter || 0));
-  const fifth = (inst.lessons || []).find(l => !l.type && l.degree === 5 && !(l.alter || 0));
-  check(!!first && !!fifth, `${instId} teaches both degree 1 and degree 5`);
-  if (first && fifth) {
-    check(!byId[fifth.id].description.includes('first note'),
-      `${instId}/${fifth.id} (degree 5) must not call itself "first note" — degree 1 (${first.id}) is taught first`);
-    check(!byId[fifth.id].prompt.includes('first note'),
-      `${instId}/${fifth.id} (degree 5) prompt must not say "first note"`);
+// 1. A note that may be a student's first note must not describe itself
+//    relative to another note the student has not learned yet (no "step up
+//    from X", "step down from X", "than the low notes"). Starting on any
+//    scale degree is fine; only comparative references to unknown notes are
+//    wrong.
+const BANNED = ['step up from', 'step down from', 'than the low notes'];
+for (const inst of Object.values(CURRICULUM)) {
+  for (const l of inst.lessons || []) {
+    if (l.type) continue;
+    const text = ((l.description || '') + ' ' + (l.prompt || '')).toLowerCase();
+    for (const b of BANNED) {
+      check(!text.includes(b),
+        `${inst.id}/${l.id} must not reference another note comparatively ("${b}")`);
+    }
   }
 }
 
-// 2. French horn genuinely teaches degree 1 (F4) first, so "your first note" there is correct.
+// 2. The four notes that were wrongly worded as "your first note" now carry
+//    purely factual descriptions that reference no other note.
+const fixed = [
+  ['trumpet', 'tr-5', 'G — open, no valves.'],
+  ['trombone', 'tb-5', 'F — 1st position, the third harmonic.'],
+  ['euphonium', 'eu-5', 'F — open, the 3rd harmonic.'],
+  ['tuba', 'tu-5', 'F — open, the 3rd harmonic of the Bb bugle.'],
+];
+for (const [instId, id, want] of fixed) {
+  const inst = CURRICULUM[instId];
+  const l = (inst.lessons || []).find(x => x.id === id);
+  check(!!l && l.description === want,
+    `${instId}/${id} description is factual and references no other note`);
+  check(!!l && !l.description.includes('first note'),
+    `${instId}/${id} must not call itself "first note"`);
+}
+
+// 3. French horn genuinely teaches degree 1 first (it overrides degree 1 in
+//    EXTENDED_NOTES as "your first note"), so that wording is correct there.
 {
   const fh = CURRICULUM['french-horn'];
   const byId = {};
