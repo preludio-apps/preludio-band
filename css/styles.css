@@ -12,7 +12,7 @@
   --accent-warm:  #F8B43C;
   --accent-warm2: #FFA466;
   --accent-cool:  #8B7BFF;
-  --success:      #4FD98A;
+  --success:      #F7A33E;
   --error:        #FF5A5A;
   --gold:         #FFD166;
   --gold-dim:     #8B7320;
@@ -48,7 +48,7 @@
   --dg-open:         #12102A;  /* open hole / vent interior */
 
   /* Per-instrument accents (dark theme = bright inks) */
-  --accent-flute:          #7ED0E8;
+  --accent-flute:          #F0A45A;
   --accent-clarinet:       #E0A868;
   --accent-alto-saxophone: #F0B840;
   --accent-oboe:           #D98C5F;
@@ -65,7 +65,7 @@
   --mastery-new:       #524F70;
   --mastery-learning:  #F8B43C;
   --mastery-practiced: #8B7BFF;
-  --mastery-mastered:  #4FD98A;
+  --mastery-mastered:  #F7A33E;
 }
 
 /* ── LIGHT THEME ────────────────────────────────────────────────────────── */
@@ -80,7 +80,7 @@
   --accent-warm:  #B04A12;
   --accent-warm2: #F8B43C;
   --accent-cool:  #5A44D0;
-  --success:      #14713F;
+  --success:      #C96A1A;
   --error:        #C22B2B;
   --gold:         #9A6E08;
   --gold-dim:     #7A5A14;
@@ -105,7 +105,7 @@
   --dg-open:         #FFFFFF;
 
   /* Darker accents keep ~3:1+ contrast on white panels */
-  --accent-flute:          #1E7F96;
+  --accent-flute:          #C96A1A;
   --accent-clarinet:       #A8632B;
   --accent-alto-saxophone: #B07C0E;
   --accent-oboe:           #B05E33;
@@ -121,7 +121,7 @@
   --mastery-new:       #5A6678;
   --mastery-learning:  #B04A12;
   --mastery-practiced: #5A44D0;
-  --mastery-mastered:  #14713F;
+  --mastery-mastered:  #C96A1A;
 }
 
 /* ── RESET & BASE ───────────────────────────────────────────────────────── */
@@ -533,7 +533,7 @@ header.app-header.select-hero .select-hero-settings {
 
 .map-node.done {
   border-color: var(--success);
-  background: rgba(79, 217, 138, 0.12);
+  background: rgba(247,163,62,0.12);
   cursor: pointer;
 }
 .map-node.done:hover { transform: scale(1.05); }
@@ -829,7 +829,7 @@ header.app-header.select-hero .select-hero-settings {
 
 .quiz-option.selected-correct {
   border-color: var(--success);
-  background: rgba(79,217,138,0.1);
+  background: rgba(247,163,62,0.1);
   animation: bounce-correct 0.4s ease;
 }
 
@@ -891,7 +891,7 @@ header.app-header.select-hero .select-hero-settings {
 }
 
 .quiz-feedback.visible { opacity: 1; }
-.quiz-feedback.correct { background: rgba(79,217,138,0.15); color: var(--success); }
+.quiz-feedback.correct { background: rgba(247,163,62,0.15); color: var(--success); }
 .quiz-feedback.wrong   { background: rgba(255,90,90,0.12); color: var(--error); }
 
 /* ── PLAY PHASE ─────────────────────────────────────────────────────────── */
@@ -1052,9 +1052,9 @@ header.app-header.select-hero .select-hero-settings {
 .btn-success {
   background: var(--success);
   color: var(--bg-deep);
-  box-shadow: 0 4px 16px rgba(79,217,138,0.3);
+  box-shadow: 0 4px 16px rgba(247,163,62,0.3);
 }
-.btn-success:hover { box-shadow: 0 6px 24px rgba(79,217,138,0.45); transform: translateY(-1px); }
+.btn-success:hover { box-shadow: 0 6px 24px rgba(247,163,62,0.45); transform: translateY(-1px); }
 
 .btn-ghost {
   background: transparent;
@@ -1372,7 +1372,7 @@ header.app-header.select-hero .select-hero-settings {
 .map-node.review-done {
   border-color: var(--success);
   border-style: dashed;
-  background: rgba(79, 217, 138, 0.12);
+  background: rgba(247,163,62,0.12);
   cursor: pointer;
 }
 .map-node.review-done:hover { transform: scale(1.05); }
@@ -1875,7 +1875,7 @@ header.app-header.select-hero .select-hero-settings {
 }
 .ear-slot-empty { color: var(--text-faint); }
 .ear-slot-filled { color: var(--text-primary); border-color: var(--accent-cool); }
-.ear-slot-ok { color: var(--success); border-color: var(--success); background: rgba(79, 217, 138, 0.12); }
+.ear-slot-ok { color: var(--success); border-color: var(--success); background: rgba(247,163,62,0.12); }
 .ear-slot-bad { color: var(--error); border-color: var(--error); background: rgba(255, 90, 90, 0.12); }
 .ear-result {
   text-align: center;

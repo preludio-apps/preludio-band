@@ -24,6 +24,12 @@ None. The app uses the device's system font stack; no web fonts are loaded or bu
 - Changes: the source sheet was cropped into five instrument panels (`sax-A.jpg`, `sax-D.jpg`, `sax-E.jpg`, `sax-F.jpg`, `sax-G.jpg`), and the original red key markers are covered and redrawn by the app in the instrument's accent colour. The remaining notes use the app's own generated SVG diagram.
 - Attribution: "Saxophone Fingering Chart" by Wes Gray, via Wikimedia Commons, licensed CC BY-SA 4.0 / GFDL. The adapted panels are distributed under the same licences.
 
+### Woodwind fingering diagrams (`js/graphics.js`)
+
+- Original schematic SVG drawings created for Preludio Band.
+- Layout/geometry informed by standard Boehm-system woodwind fingering conventions and common public band-method fingering charts (e.g. Yamaha fingering charts) for key placement/identity; not traced from any single proprietary chart. Saxophone proportions were also informed by the Wes Gray CC BY-SA 4.0 reference chart listed above.
+- No third-party image licence applies to these generated SVG diagrams.
+
 ### Logo and app icons (`logo.svg`, `logo-dark.svg`, `icon.svg`, `favicon*`, `icon-*.png`)
 
 - Created for Preludio Band. No third-party licence applies.

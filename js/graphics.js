@@ -598,144 +598,237 @@ const Graphics = (() => {
   }
 
   function saxophoneFingeringSVG(fingeringState, accentColor = 'var(--accent-warm)', size = 130) {
-    var state = fingeringState || [];
-    var panel = saxPanelFor(state);
-    if (!panel) return woodwindFingeringSVG(state, accentColor, size, 'saxophone');
-    var w = 360, h = 750;
-    var width = size * 1.15;
-    var height = width * h / w;
-    var svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + width.toFixed(1) + '" height="' + height.toFixed(1) + '" xmlns="http://www.w3.org/2000/svg">';
-    svg += '<image href="images/reference/sax-' + panel + '.jpg" x="0" y="0" width="' + w + '" height="' + h + '"/>';
-    (SAX_PANEL_DOTS[panel] || []).forEach(function (dot) {
-      var x = dot[0], y = dot[1];
-      svg += '<circle cx="' + x + '" cy="' + y + '" r="13" fill="#fffdf9" opacity="0.96"/>';
-      svg += '<circle cx="' + x + '" cy="' + y + '" r="8" fill="' + accentColor + '" stroke="#fff" stroke-width="2"/>';
-    });
-    svg += '</svg>';
-    return svg;
+    // Use the full schematic so every key is visible (panels hid the mechanism).
+    return woodwindFingeringSVG(fingeringState, accentColor, size, 'saxophone');
   }
 
   // ── WOODWIND KEY DIAGRAM (clarinet, oboe, bassoon, saxophone) ────────────
-  // Clean vector bodies with metallic key cups. A pressed key fills with the
-  // instrument's accent colour; an open key keeps a dark pad inside a silver
-  // rim. Every labelled key stays tappable so the app can explain it.
+  // Full-mechanism schematics in a flute-like visual language (realistic body
+  // segments, rods, rings/cups/spatulas). All keys visible: pressed/closed =
+  // accent fill; open = neutral; mechanism-only keys ghosted.
+  // Geometry/layout reference: standard Boehm-system woodwind key layout
+  // conventions (Yamaha fingering charts / common band-method charts) and the
+  // app's curriculum fingeringState model. Sax reference artwork in
+  // images/reference/ (Wes Gray, CC BY-SA 4.0) informed proportions.
+  // State slots (simplified, see curriculum.js): [thumb,L1,L2,L3,R1,R2,R3,s7,reg/8va,lhpinky,side/A,...]
   function woodwindFingeringSVG(fingeringState, accentColor = 'var(--accent-flute)', size = 130, instrument = 'clarinet') {
-    const [thumb, h1, h2, h3, h4, h5, h6, h7, extra, extra2, sideKey, lhp2, rthumb, rp2, halfHole] = fingeringState || [];
-    const cx = 65, tubeTop = 18, tubeBottom = 215, tubeW = 30;
-    const allKeys = [h1, h2, h3, h4, h5, h6, h7];
-    const keyYs = [62, 84, 106, 132, 154, 176, 198]; // h1..h7
+    const st = fingeringState || [];
+    const [thumb, l1, l2, l3, r1, r2, r3, s7, s8, s9, s10, s11, s12, s13, s14, s15] = st;
+    const W = 240, H = 300;
+    const cx = 120;
     const EDGE = { clarinet: '#8E8AC4', oboe: '#C09A72', bassoon: '#B08A52', saxophone: '#C9A227' }[instrument] || HOUSING_EDGE;
+    const line = (x1,y1,x2,y2,o={}) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o.stroke||INK_DIM}" stroke-width="${o.sw||1}" stroke-dasharray="${o.dash||''}" opacity="${o.op??1}" stroke-linecap="${o.cap||'butt'}"/>`;
+    const txt = (x,y,t,o={}) => `<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${o.fs||8}" font-weight="${o.fw||700}" fill="${o.fill||INK_DIM}" font-family="${o.ff||'Georgia,serif'}">${t}</text>`;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="${size}" height="${(size*H/W).toFixed(1)}" style="max-width:100%;height:auto;display:block" xmlns="http://www.w3.org/2000/svg">`;
 
-    let svg = `<svg viewBox="0 0 130 230" width="${size}" height="${size * 230 / 130}" xmlns="http://www.w3.org/2000/svg">`;
-
-    // Mouthpiece, reed or crook
-    if (instrument === 'bassoon') {
-      svg += `<path d="M ${cx - 20} ${tubeTop + 4} Q ${cx - 6} ${tubeTop - 12} ${cx + 14} ${tubeTop - 2} Q ${cx + 22} ${tubeTop + 6} ${cx + 12} ${tubeTop + 16}" fill="none" stroke="${EDGE}" stroke-width="3" stroke-linecap="round"/>`;
-      svg += `<polygon points="${cx + 8},${tubeTop + 10} ${cx + 18},${tubeTop + 6} ${cx + 14},${tubeTop + 18}" fill="${HOUSING_EDGE}"/>`;
-    } else if (instrument === 'saxophone') {
-      svg += `<path d="M ${cx + 12} ${tubeTop + 6} Q ${cx + 30} ${tubeTop + 2} ${cx + 30} ${tubeTop + 20}" fill="none" stroke="${EDGE}" stroke-width="3" stroke-linecap="round"/>`;
-      svg += `<polygon points="${cx - 10},${tubeTop + 16} ${cx + 14},${tubeTop + 16} ${cx + 10},${tubeTop - 2} ${cx - 8},${tubeTop - 2}" fill="${HOUSING}" stroke="${EDGE}" stroke-width="1.2"/>`;
-    } else if (instrument === 'oboe') {
-      svg += `<polygon points="${cx - 5},${tubeTop + 14} ${cx},${tubeTop - 2} ${cx + 5},${tubeTop + 14}" fill="${HOUSING_EDGE}" stroke="${EDGE}" stroke-width="1"/>`;
-      svg += `<rect x="${cx - 6}" y="${tubeTop + 10}" width="12" height="4" rx="1" fill="${EDGE}"/>`;
-    } else {
-      // Clarinet beak with a reed on the player's side
-      svg += `<polygon points="${cx - 13},${tubeTop + 16} ${cx + 13},${tubeTop + 16} ${cx + 9},${tubeTop - 2} ${cx - 9},${tubeTop - 2}" fill="${HOUSING}" stroke="${EDGE}" stroke-width="1.2"/>`;
-      svg += `<polygon points="${cx - 4},${tubeTop + 15} ${cx + 2},${tubeTop + 15} ${cx + 5},${tubeTop + 1} ${cx + 1},${tubeTop + 1}" fill="${HOUSING_EDGE}"/>`;
-      svg += `<rect x="${cx - 11}" y="${tubeTop + 9}" width="22" height="4" rx="1" fill="${EDGE}"/>`;
+    function cupKey(x,y,r,pressed,label,opts={}){
+      const fill = pressed ? accentColor : OPEN;
+      const tfill = pressed ? OPEN : accentColor;
+      const fs = opts.fs || (label && label.length>2 ? r*0.55 : label && label.length>1 ? r*0.72 : r*0.95);
+      const op = opts.ghost ? 0.45 : 1;
+      let out = `<g class="fingering-key" data-action="fingering-key" data-key="${label||''}" opacity="${op}">`;
+      if (opts.link) out += line(opts.link[0],opts.link[1],opts.link[2],opts.link[3],{dash:'2,2',stroke:INK_DIM});
+      out += `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${accentColor}" stroke-width="2"/>`;
+      out += `<circle cx="${x}" cy="${y}" r="${(r*0.48).toFixed(2)}" fill="${pressed ? '#fff' : '#fff'}" opacity="${pressed ? 0.28 : 0.18}"/>`;
+      if (label) out += `<text x="${x}" y="${(y+fs*0.35).toFixed(1)}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="700" fill="${tfill}">${label}</text>`;
+      out += `</g>`; return out;
     }
-
-    // Body and bell
-    if (instrument === 'oboe') {
-      svg += `<polygon points="${cx - 11},${tubeTop + 14} ${cx + 11},${tubeTop + 14} ${cx + 16},${tubeBottom - 4} ${cx - 16},${tubeBottom - 4}" fill="${HOUSING}" stroke="${EDGE}" stroke-width="1.5"/>`;
-      svg += `<path d="M ${cx - 16} ${tubeBottom - 4} Q ${cx} ${tubeBottom + 12} ${cx + 16} ${tubeBottom - 4}" fill="${HOUSING}" stroke="${EDGE}" stroke-width="1.5"/>`;
-    } else if (instrument === 'bassoon') {
-      svg += `<rect x="${cx - 4}" y="${tubeTop + 12}" width="18" height="${tubeBottom - tubeTop - 12}" rx="8" fill="${HOUSING}" stroke="${EDGE}" stroke-width="1.5"/>`;
-      svg += `<rect x="${cx - 20}" y="${tubeTop + 30}" width="16" height="${tubeBottom - tubeTop - 34}" rx="8" fill="${HOUSING}" stroke="${EDGE}" stroke-width="1.5"/>`;
-      svg += `<path d="M ${cx - 16} ${tubeBottom - 6} Q ${cx - 6} ${tubeBottom + 12} ${cx + 14} ${tubeBottom + 2}" fill="none" stroke="${EDGE}" stroke-width="3" stroke-linecap="round"/>`;
-    } else if (instrument === 'saxophone') {
-      svg += `<rect x="${cx - tubeW / 2}" y="${tubeTop + 12}" width="${tubeW}" height="150" rx="10" fill="${HOUSING}" stroke="${EDGE}" stroke-width="1.5"/>`;
-      svg += `<path d="M ${cx - tubeW / 2} 180 L ${cx + tubeW / 2} 180 Q ${cx + tubeW / 2 + 8} 200 ${cx + 4} ${tubeBottom + 8} Q ${cx - 24} ${tubeBottom + 8} ${cx - 22} 195 L ${cx - tubeW / 2} 180 Z" fill="${HOUSING}" stroke="${EDGE}" stroke-width="1.5"/>`;
-    } else {
-      svg += `<rect x="${cx - tubeW / 2}" y="${tubeTop + 12}" width="${tubeW}" height="${tubeBottom - tubeTop - 12}" rx="10" fill="${HOUSING}" stroke="${EDGE}" stroke-width="1.5"/>`;
-    }
-    if (instrument === 'clarinet') {
-      svg += `<polygon points="${cx - 15},${tubeBottom - 4} ${cx + 15},${tubeBottom - 4} ${cx + 25},${tubeBottom + 10} ${cx - 25},${tubeBottom + 10}" fill="${HOUSING}" stroke="${EDGE}" stroke-width="1.5"/>`;
-    } else if (instrument === 'saxophone') {
-      svg += `<polygon points="${cx - 22},${tubeBottom + 2} ${cx + 28},${tubeBottom + 2} ${cx + 34},${tubeBottom + 14} ${cx - 28},${tubeBottom + 14}" fill="${HOUSING}" stroke="${EDGE}" stroke-width="1.5"/>`;
-    }
-
-    // Joint bands and a thin rod that carries the key cups
-    svg += `<line x1="${cx - tubeW / 2}" y1="70" x2="${cx + tubeW / 2}" y2="70" stroke="${EDGE}" stroke-width="1.5"/>`;
-    svg += `<line x1="${cx - tubeW / 2}" y1="188" x2="${cx + tubeW / 2}" y2="188" stroke="${EDGE}" stroke-width="1.5"/>`;
-    svg += `<line x1="${cx + tubeW / 2 - 3}" y1="${keyYs[0]}" x2="${cx + tubeW / 2 - 3}" y2="${keyYs[6]}" stroke="${EDGE}" stroke-width="1" opacity="0.8"/>`;
-    svg += `<path d="M ${cx - 2} ${tubeTop + 20} Q ${cx - 8} 34 ${cx - 2} 46" fill="none" stroke="${EDGE}" stroke-width="2" stroke-linecap="round"/>`;
-
-    // Auxiliary keys — all keys the instrument has are drawn (greyed when
-    // unused) so students recognise the mechanism; only current ones light up.
-    const AUX_SHOW = { clarinet: [8, 9, 10], saxophone: [8, 9, 11, 13], oboe: [8, 9, 11, 13, 14], bassoon: [8, 12, 14] }[instrument] || [8];
-    const showIdx = (idx) => AUX_SHOW.includes(idx) || fingeringState[idx] !== undefined;
-    if (showIdx(8)) {
-      const exX = cx + tubeW / 2 + 22, exY = 46;
-      svg += `<line x1="${cx + tubeW / 2 + 2}" y1="${exY}" x2="${exX - 13}" y2="${exY}" stroke="${INK_DIM}" stroke-width="1" stroke-dasharray="2,2"/>`;
-      svg += labeledKey(exX, exY, 13, !!extra, accentColor, (instrument === 'saxophone' || instrument === 'oboe') ? '8va' : 'R');
-    }
-    {
-      const thX = cx - tubeW / 2 - 22, thY = 46;
-      svg += `<line x1="${cx - tubeW / 2 - 2}" y1="${thY}" x2="${thX + 13}" y2="${thY}" stroke="${INK_DIM}" stroke-width="1" stroke-dasharray="2,2"/>`;
-      svg += labeledKey(thX, thY, 13, thumb, accentColor, 'TH');
-    }
-    if (showIdx(9)) {
-      const ex2X = cx + tubeW / 2 + 22, ex2Y = keyYs[6];
-      svg += `<line x1="${cx + tubeW / 2 + 2}" y1="${ex2Y}" x2="${ex2X - 12}" y2="${ex2Y}" stroke="${INK_DIM}" stroke-width="1" stroke-dasharray="2,2"/>`;
-      svg += labeledKey(ex2X, ex2Y, 12, !!extra2, accentColor, 'L');
-    }
-    if (showIdx(10)) {
-      const skX = cx - tubeW / 2 - 22, skY = keyYs[2];
-      svg += `<line x1="${cx - tubeW / 2 - 2}" y1="${skY}" x2="${skX + 11}" y2="${skY}" stroke="${INK_DIM}" stroke-width="1" stroke-dasharray="2,2"/>`;
-      svg += labeledKey(skX, skY, 11, !!sideKey, accentColor, 'A');
-    }
-    if (showIdx(11)) {
-      const lpX = cx - tubeW / 2 - 22, lpY = keyYs[5];
-      svg += `<line x1="${cx - tubeW / 2 - 2}" y1="${lpY}" x2="${lpX + 11}" y2="${lpY}" stroke="${INK_DIM}" stroke-width="1" stroke-dasharray="2,2"/>`;
-      svg += labeledKey(lpX, lpY, 11, !!lhp2, accentColor, 'L2');
-    }
-    if (showIdx(12)) {
-      const rtX = cx + tubeW / 2 + 22, rtY = keyYs[2];
-      svg += `<line x1="${cx + tubeW / 2 + 2}" y1="${rtY}" x2="${rtX - 11}" y2="${rtY}" stroke="${INK_DIM}" stroke-width="1" stroke-dasharray="2,2"/>`;
-      svg += labeledKey(rtX, rtY, 11, !!rthumb, accentColor, 'RT');
-    }
-    if (rp2 !== undefined) {
-      const rpX = cx + tubeW / 2 + 22, rpY = keyYs[4];
-      svg += `<line x1="${cx + tubeW / 2 + 2}" y1="${rpY}" x2="${rpX - 11}" y2="${rpY}" stroke="${INK_DIM}" stroke-width="1" stroke-dasharray="2,2"/>`;
-      svg += labeledKey(rpX, rpY, 11, rp2, accentColor, 'Eb');
-    }
-
-    // Left / right hand divider
-    {
-      const divY = (keyYs[2] + keyYs[3]) / 2;
-      svg += `<line x1="${cx - tubeW / 2 - 26}" y1="${divY}" x2="${cx + tubeW / 2 + 26}" y2="${divY}" stroke="${INK_DIM}" stroke-width="1" stroke-dasharray="4,3"/>`;
-      svg += `<text x="${cx - tubeW / 2 - 28}" y="${divY + 3}" font-size="7" font-weight="700" fill="${INK_DIM}" text-anchor="middle">L</text>`;
-      svg += `<text x="${cx + tubeW / 2 + 28}" y="${divY + 3}" font-size="7" font-weight="700" fill="${INK_DIM}" text-anchor="middle">R</text>`;
-    }
-
-    // Finger keys 1-7: silver cup, dark pad when open, accent fill when pressed.
-    allKeys.forEach((pressed, i) => {
-      const y = keyYs[i], r = i < 3 ? 9 : 7.5;
+    function ring(x,y,r,pressed,opts={}){
       const rim = pressed ? accentColor : '#D8D6DF';
       const pad = pressed ? accentColor : '#4A4757';
-      svg += `<circle cx="${cx}" cy="${y}" r="${r}" fill="${rim}" stroke="${EDGE}" stroke-width="1.2"/>`;
-      svg += `<ellipse cx="${cx}" cy="${y - r * 0.3}" rx="${r * 0.55}" ry="${r * 0.28}" fill="#fff" opacity="0.4"/>`;
-      svg += `<circle cx="${cx}" cy="${y}" r="${r * 0.55}" fill="${pad}" stroke="#333" stroke-width="0.8"/>`;
-      if (i === 0 && halfHole) {
-        svg += `<path d="M ${cx} ${y - r} A ${r} ${r} 0 0 0 ${cx} ${y + r} Z" fill="${accentColor}" stroke="${accentColor}" stroke-width="2.5" class="fingering-key" data-action="fingering-key" data-key="HALF"/>`;
-      }
-    });
+      let out = `<g${opts.key?` class="fingering-key" data-action="fingering-key" data-key="${opts.key}"`:''}>`;
+      out += `<circle cx="${x}" cy="${y}" r="${r}" fill="${rim}" stroke="${EDGE}" stroke-width="1.2"/>`;
+      out += `<ellipse cx="${x}" cy="${y-r*0.3}" rx="${(r*0.55).toFixed(2)}" ry="${(r*0.28).toFixed(2)}" fill="#fff" opacity="0.35"/>`;
+      out += `<circle cx="${x}" cy="${y}" r="${(r*0.55).toFixed(2)}" fill="${pad}" stroke="#333" stroke-width="0.8"/>`;
+      out += `</g>`; return out;
+    }
+    function pill(x,y,w,h,pressed,label,opts={}){
+      const fill = pressed ? accentColor : OPEN;
+      const tfill = pressed ? OPEN : accentColor;
+      const fs = opts.fs || 7.5;
+      let out = `<g class="fingering-key" data-action="fingering-key" data-key="${label||''}" opacity="${opts.ghost?0.45:1}">`;
+      if (opts.link) out += line(opts.link[0],opts.link[1],opts.link[2],opts.link[3],{dash:'2,2',stroke:INK_DIM});
+      out += `<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${h/2}" fill="${fill}" stroke="${accentColor}" stroke-width="1.7"/>`;
+      if (label) out += `<text x="${x}" y="${(y+fs*0.35).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${tfill}">${label}</text>`;
+      out += `</g>`; return out;
+    }
+
+    const top = 24, bot = 258;
+    const bodyW = instrument==='bassoon' ? 24 : (instrument==='oboe'?28:34);
+    const leftX = cx - bodyW/2;
+    const rightX = cx + bodyW/2;
+    const ly = [90, 112, 134];
+    const ry = [170, 192, 214];
+    const main = [l1,l2,l3,r1,r2,r3];
+    const ys = [...ly,...ry];
+
+    // body
+    if (instrument === 'clarinet') {
+      // mouthpiece & ligature
+      svg += `<path d="M ${cx-14} ${top+18} L ${cx-10} ${top-2} L ${cx+10} ${top-2} L ${cx+14} ${top+18} Z" fill="${HOUSING}" stroke="${EDGE}" stroke-width="1.3"/>`;
+      svg += `<rect x="${cx-12}" y="${top+10}" width="24" height="4" rx="1" fill="${EDGE}"/>`;
+      svg += `<path d="M ${cx-4} ${top+16} L ${cx+1} ${top+1} L ${cx+5} ${top+1} L ${cx+2} ${top+16} Z" fill="${HOUSING_EDGE}" opacity="0.9"/>`;
+      // barrel
+      svg += `<rect x="${leftX-1}" y="${top+18}" width="${bodyW+2}" height="20" rx="4" fill="#2F2C38" stroke="${EDGE}" stroke-width="1"/>`;
+      // upper/lower joint
+      svg += `<rect x="${leftX}" y="${top+38}" width="${bodyW}" height="${bot-top-46}" rx="12" fill="${HOUSING}" stroke="${EDGE}" stroke-width="1.6"/>`;
+      svg += `<rect x="${leftX+3}" y="${top+42}" width="${bodyW-6}" height="4" rx="2" fill="#fff" opacity="0.25"/>`;
+      // bell
+      svg += `<path d="M ${leftX} ${bot-8} L ${rightX} ${bot-8} L ${rightX+16} ${bot+20} Q ${cx} ${bot+30} ${leftX-16} ${bot+20} Z" fill="${HOUSING}" stroke="${EDGE}" stroke-width="1.6"/>`;
+      svg += `<ellipse cx="${cx}" cy="${bot+20}" rx="16" ry="4.5" fill="${OPEN}" opacity="0.22"/>`;
+      // joints / tenon rings
+      svg += line(leftX-1, top+58, rightX+1, top+58, {stroke:EDGE,sw:1.5});
+      svg += line(leftX, top+92, rightX, top+92, {stroke:EDGE,sw:1.4});
+      svg += line(leftX, bot-52, rightX, bot-52, {stroke:EDGE,sw:1.5});
+      // rods
+      svg += line(rightX-3, ly[0]-8, rightX-3, ry[2]+10, {stroke:HOUSING_EDGE,sw:1.1});
+      svg += line(leftX+3, ly[0]-12, leftX+3, ly[2]+10, {stroke:HOUSING_EDGE,sw:1});
+      // register pip on back/upper joint
+      svg += `<rect x="${leftX-5}" y="${top+62}" width="7" height="12" rx="2.5" fill="${s8?accentColor:HOUSING_EDGE}" stroke="${EDGE}" stroke-width="0.8"/>`;
+      svg += line(leftX-5, top+68, leftX-16, top+64, {stroke:HOUSING_EDGE,sw:1.1});
+    } else if (instrument === 'saxophone') {
+      // neck + mouthpiece
+      svg += `<path d="M ${cx+14} ${top+16} Q ${cx+44} ${top+6} ${cx+46} ${top+32}" fill="none" stroke="${EDGE}" stroke-width="3.4" stroke-linecap="round"/>`;
+      svg += `<path d="M ${cx-12} ${top+28} L ${cx+16} ${top+28} L ${cx+11} ${top+6} L ${cx-9} ${top+6} Z" fill="${HOUSING}" stroke="${EDGE}" stroke-width="1.3"/>`;
+      // body tube
+      svg += `<rect x="${leftX}" y="${top+28}" width="${bodyW}" height="156" rx="12" fill="${HOUSING}" stroke="${EDGE}" stroke-width="1.6"/>`;
+      svg += `<rect x="${leftX+3}" y="${top+32}" width="${bodyW-6}" height="4" rx="2" fill="#fff" opacity="0.25"/>`;
+      // bow + bell
+      svg += `<path d="M ${leftX} 210 L ${rightX} 210 Q ${rightX+16} 232 ${cx+10} ${bot+12} Q ${cx-36} ${bot+14} ${cx-32} 224 L ${leftX} 210 Z" fill="${HOUSING}" stroke="${EDGE}" stroke-width="1.6"/>`;
+      svg += `<path d="M ${cx-32} ${bot+6} L ${cx+38} ${bot+6} L ${cx+46} ${bot+24} L ${cx-40} ${bot+24} Z" fill="${HOUSING}" stroke="${EDGE}" stroke-width="1.5"/>`;
+      svg += `<ellipse cx="${cx+3}" cy="${bot+24}" rx="43" ry="4" fill="${OPEN}" opacity="0.16"/>`;
+      svg += line(leftX, top+76, rightX, top+76, {stroke:EDGE,sw:1.4});
+      svg += line(rightX-3, ly[0]-8, rightX-3, ry[2]+12, {stroke:HOUSING_EDGE,sw:1.1});
+      svg += line(leftX+3, ly[0]-8, leftX+3, ly[2]+10, {stroke:HOUSING_EDGE,sw:1});
+    } else if (instrument === 'oboe') {
+      // reed/staple
+      svg += `<path d="M ${cx-6} ${top+20} L ${cx} ${top-2} L ${cx+6} ${top+20}" fill="${HOUSING_EDGE}" stroke="${EDGE}" stroke-width="1"/>`;
+      svg += `<rect x="${cx-7}" y="${top+18}" width="14" height="5" rx="1.5" fill="${EDGE}"/>`;
+      // conical body
+      svg += `<path d="M ${cx-12} ${top+23} L ${cx+12} ${top+23} L ${cx+19} ${bot-10} L ${cx-19} ${bot-10} Z" fill="${HOUSING}" stroke="${EDGE}" stroke-width="1.6"/>`;
+      // bell
+      svg += `<ellipse cx="${cx}" cy="${bot}" rx="20" ry="12" fill="${HOUSING}" stroke="${EDGE}" stroke-width="1.5"/>`;
+      svg += `<ellipse cx="${cx}" cy="${bot}" rx="10" ry="5.5" fill="${OPEN}" opacity="0.18"/>`;
+      svg += line(cx-14, top+74, cx+14, top+74, {stroke:EDGE,sw:1.2});
+      svg += line(cx-16, bot-52, cx+16, bot-52, {stroke:EDGE,sw:1.2});
+      svg += line(rightX-4, ly[0]-8, rightX-4, ry[2]+8, {stroke:HOUSING_EDGE,sw:1});
+      svg += line(leftX+4, ly[0]-8, leftX+4, ly[2]+8, {stroke:HOUSING_EDGE,sw:1});
+    } else { // bassoon
+      const bx = cx + 8;
+      // bocal
+      svg += `<path d="M ${bx-32} ${top+16} Q ${bx-10} ${top-10} ${bx+14} ${top+6}" fill="none" stroke="${EDGE}" stroke-width="3.8" stroke-linecap="round"/>`;
+      // wing joint (tenor)
+      svg += `<rect x="${bx-2}" y="${top+24}" width="20" height="${bot-top-24}" rx="9" fill="${HOUSING}" stroke="${EDGE}" stroke-width="1.5"/>`;
+      // boot/long joint
+      svg += `<rect x="${bx-28}" y="${top+48}" width="18" height="${bot-top-50}" rx="8" fill="${HOUSING}" stroke="${EDGE}" stroke-width="1.5"/>`;
+      // U-tube at bottom
+      svg += `<path d="M ${bx-24} ${bot-6} Q ${bx-6} ${bot+24} ${bx+16} ${bot+8}" fill="none" stroke="${EDGE}" stroke-width="3.8" stroke-linecap="round"/>`;
+      // bell
+      svg += `<path d="M ${bx+10} ${top+24} L ${bx+24} ${top+24} L ${bx+30} ${top+2} L ${bx+4} ${top+2} Z" fill="${HOUSING}" stroke="${EDGE}" stroke-width="1.3"/>`;
+      svg += `<ellipse cx="${bx+17}" cy="${top+2}" rx="13" ry="4" fill="${OPEN}" opacity="0.2"/>`;
+      svg += line(bx-28, top+98, bx-10, top+98, {stroke:EDGE,sw:1.1});
+      svg += line(bx-2, top+98, bx+18, top+98, {stroke:EDGE,sw:1.1});
+      svg += line(bx-24, ly[0]-6, bx-24, ly[2]+8, {stroke:HOUSING_EDGE,sw:1});
+      svg += line(bx+14, ry[0]-6, bx+14, ry[2]+8, {stroke:HOUSING_EDGE,sw:1});
+    }
+
+    // hand divider
+    const divY = 154;
+    svg += line(16, divY, W-16, divY, {dash:'4,3',stroke:INK_DIM});
+    svg += txt(22, divY-4, 'LH', {fs:8, fw:800});
+    svg += txt(W-22, divY+12, 'RH', {fs:8, fw:800});
+
+    // main rings/cups
+    ys.forEach((y,i)=>{ svg += ring(cx, y, i<3?10.5:9, !!main[i]); });
+    svg += txt(cx+32, ly[0]+3, 'L1', {fs:6,fill:INK_DIM,a:'start'});
+    svg += txt(cx+32, ly[1]+3, 'L2', {fs:6,fill:INK_DIM,a:'start'});
+    svg += txt(cx+32, ly[2]+3, 'L3', {fs:6,fill:INK_DIM,a:'start'});
+    svg += txt(cx+32, ry[0]+3, 'R1', {fs:6,fill:INK_DIM,a:'start'});
+    svg += txt(cx+32, ry[1]+3, 'R2', {fs:6,fill:INK_DIM,a:'start'});
+    svg += txt(cx+32, ry[2]+3, 'R3', {fs:6,fill:INK_DIM,a:'start'});
+
+    if (instrument === 'clarinet') {
+      // thumb hole (back) & register key (upper joint)
+      svg += cupKey(leftX-30, 96, 12, !!thumb, 'TH', {link:[leftX-2,96,leftX-18,96], fs:7.5});
+      svg += cupKey(leftX-30, 64, 10, !!s8, 'R', {link:[leftX-5,70,leftX-20,66], fs:8});
+      if (s8) svg += `<circle cx="${leftX-30}" cy="64" r="15" fill="none" stroke="${accentColor}" stroke-width="1.2" opacity="0.35"/>`;
+      // A key (throat)
+      svg += cupKey(leftX-34, 134, 9, !!s10, 'A', {link:[leftX-2,134,leftX-25,134], fs:7.5});
+      // LH pinky E/B spatula
+      svg += pill(leftX-38, 246, 30, 16, !!s9, 'L', {link:[leftX-8,230,leftX-26,240], fs:8});
+      svg += txt(leftX-38, 262, 'E/B', {fs:5.2, fill:INK_DIM});
+      // RH pinky spatula cluster (F/C shown as active state slot; others visible)
+      svg += pill(rightX+38, 246, 30, 16, !!s7, 'F/C', {link:[rightX+8,230,rightX+26,240], fs:7});
+      svg += txt(rightX+38, 262, 'RH pinky', {fs:5.2, fill:INK_DIM});
+      svg += pill(rightX+38, 228, 30, 14, false, 'E/B', {link:[rightX+8,214,rightX+26,224], fs:5.8, ghost:true});
+      svg += pill(rightX+70, 246, 26, 14, false, 'F#', {link:[rightX+52,246,rightX+58,246], fs:6, ghost:true});
+      // side trill keys (mechanism)
+      svg += cupKey(rightX+32, 132, 7.5, false, 'tr', {link:[rightX+2,130,rightX+24,131], fs:5.8, ghost:true});
+      svg += cupKey(rightX+32, 150, 7.5, false, 'tr', {link:[rightX+2,148,rightX+24,149], fs:5.8, ghost:true});
+      svg += line(rightX+4, 172, rightX+22, 220, {stroke:EDGE,sw:1,dash:'2,2'});
+      svg += line(leftX-4, 172, leftX-22, 236, {stroke:EDGE,sw:1,dash:'2,2'});
+      svg += txt(cx, 12, 'CLARINET (Boehm)', {fs:7.5, fw:800, fill:INK});
+      svg += txt(cx, H-4, 'register + full mechanism shown', {fs:6.5, fill:INK_DIM});
+    } else if (instrument === 'saxophone') {
+      // octave + thumb rest area
+      svg += cupKey(leftX-30, 98, 11, !!thumb, '8va', {link:[leftX-2,98,leftX-19,98], fs:6.5});
+      // palm keys
+      svg += cupKey(leftX-36, 116, 7, false, 'D', {link:[leftX-2,114,leftX-29,116], fs:6.5, ghost:true});
+      svg += cupKey(leftX-44, 98, 7, false, 'Eb', {link:[leftX-4,102,leftX-37,99], fs:5.8, ghost:true});
+      svg += cupKey(leftX-44, 80, 7, false, 'F', {link:[leftX-4,88,leftX-37,81], fs:6.5, ghost:true});
+      // LH table
+      svg += cupKey(leftX-34, 134, 8, !!s10, 'G#', {link:[leftX-2,134,leftX-26,134], fs:5.8});
+      svg += pill(leftX-38, 244, 28, 14, !!s11, 'B', {link:[leftX-8,232,leftX-26,240], fs:7});
+      svg += pill(leftX-38, 262, 28, 14, !!s13, 'Bb', {link:[leftX-10,248,leftX-26,256], fs:6.2});
+      // RH side keys
+      svg += cupKey(rightX+34, 116, 7.5, !!s12, 'side', {link:[rightX+2,120,rightX+26,117], fs:4.8});
+      svg += cupKey(rightX+34, 134, 7.5, !!s10, 'Bb', {link:[rightX+2,134,rightX+26,134], fs:6.2});
+      svg += cupKey(rightX+34, 152, 7.5, false, 'C', {link:[rightX+2,152,rightX+26,152], fs:6.2, ghost:true});
+      svg += cupKey(rightX+34, 170, 7.5, false, 'E', {link:[rightX+2,170,rightX+26,170], fs:6.2, ghost:true});
+      svg += cupKey(rightX+34, 98, 6.5, false, 'F#', {link:[rightX+2,106,rightX+27,99], fs:5.2, ghost:true});
+      // RH pinky spatula
+      svg += pill(rightX+38, 226, 28, 14, !!s7, 'C', {link:[rightX+8,214,rightX+26,222], fs:7});
+      svg += pill(rightX+38, 244, 28, 14, !!s9, 'Eb', {link:[rightX+8,232,rightX+26,240], fs:6.2});
+      svg += txt(cx, 12, 'ALTO SAXOPHONE', {fs:7.5, fw:800, fill:INK});
+      svg += txt(cx, H-4, 'full mechanism shown', {fs:6.5, fill:INK_DIM});
+    } else if (instrument === 'oboe') {
+      svg += cupKey(leftX-30, 98, 10, !!thumb, 'T', {link:[leftX-2,98,leftX-20,98], fs:7});
+      svg += cupKey(leftX-30, 66, 9, !!s8, '8va', {link:[leftX-2,72,leftX-21,68], fs:5.8});
+      svg += `<path d="M ${cx} ${ly[0]-10.5} A 10.5 10.5 0 0 0 ${cx} ${ly[0]+10.5} Z" fill="${s14?accentColor:OPEN}" stroke="${accentColor}" stroke-width="1.2" opacity="${s14?0.9:0.45}"/>`;
+      svg += txt(cx+26, ly[0]-8, 'half', {fs:5.8, a:'start', fill:INK_DIM});
+      // LH pinky keys
+      svg += pill(leftX-38, 226, 28, 14, !!s9, 'B', {link:[leftX-8,216,leftX-26,222], fs:7});
+      svg += pill(leftX-38, 244, 28, 14, !!s11, 'Bb', {link:[leftX-8,234,leftX-26,240], fs:6.2});
+      svg += pill(leftX-38, 262, 28, 14, !!s10, 'Ab', {link:[leftX-8,252,leftX-26,258], fs:5.8});
+      // RH keys
+      svg += cupKey(rightX+32, 134, 8, !!s12, 'F', {link:[rightX+2,134,rightX+24,134], fs:7});
+      svg += cupKey(rightX+32, 184, 8, !!s13, 'Eb', {link:[rightX+2,184,rightX+24,184], fs:6});
+      svg += cupKey(rightX+32, 116, 7.5, !!s15, 'F#', {link:[rightX+2,118,rightX+24,116], fs:5.8});
+      svg += cupKey(rightX+32, 98, 7, false, 'tr', {link:[rightX+2,102,rightX+25,98], fs:5.5, ghost:true});
+      svg += txt(cx, 12, 'OBOE', {fs:7.5, fw:800, fill:INK});
+      svg += txt(cx, H-4, 'half-hole + full mechanism shown', {fs:6.5, fill:INK_DIM});
+    } else { // bassoon
+      const bx = cx + 8;
+      svg += cupKey(bx-48, 102, 11, !!thumb, 'W', {link:[bx-32,102,bx-37,102], fs:7.5});
+      svg += cupKey(bx-48, 72, 9, !!s8, '8va', {link:[bx-32,78,bx-39,74], fs:5.8});
+      svg += cupKey(bx-60, 90, 7.5, false, 'C#', {link:[bx-34,94,bx-52,91], fs:5.2, ghost:true});
+      // LH thumb/pinky
+      svg += pill(bx-50, 224, 24, 14, !!s11, 'LP', {link:[bx-34,214,bx-40,220], fs:6.2});
+      svg += pill(bx-50, 242, 24, 14, !!s10, 'C/D', {link:[bx-34,232,bx-40,238], fs:5.2});
+      // RH thumb/pinky
+      svg += pill(bx+40, 224, 24, 14, !!s9, 'P1', {link:[bx+22,214,bx+28,220], fs:6.2});
+      svg += pill(bx+40, 242, 24, 14, !!s7, 'F', {link:[bx+22,232,bx+28,238], fs:7});
+      svg += cupKey(bx+40, 184, 8, !!s13, 'Eb', {link:[bx+20,184,bx+32,184], fs:6});
+      svg += cupKey(bx+40, 134, 8, !!s12, 'RT', {link:[bx+20,134,bx+32,134], fs:6});
+      svg += cupKey(bx+40, 116, 7.5, false, 'F#', {link:[bx+20,118,bx+32,116], fs:5.2, ghost:true});
+      if (s14) { svg += `<path d="M ${bx-6} ${ly[0]-10} A 10 10 0 0 0 ${bx-6} ${ly[0]+10} Z" fill="${accentColor}" opacity="0.85"/>`; svg += txt(bx+16, ly[0]-8, 'half', {fs:5.8, a:'start', fill:accentColor}); }
+      svg += txt(cx, 12, 'BASSOON', {fs:7.5, fw:800, fill:INK});
+      svg += txt(cx, H-4, 'full mechanism shown', {fs:6.5, fill:INK_DIM});
+    }
 
     svg += `</svg>`;
     return svg;
   }
-
   // ── FLUTE FINGERING DIAGRAM (transverse — drawn horizontally) ───────────
   // Full Boehm (closed-G#) flute, player perspective. fingeringState =
   // [Thumb(Bb lever), L1, L2, L3, R1, R2, R3, C-foot, Eb].
@@ -745,7 +838,7 @@ const Graphics = (() => {
     const L = [88, 110, 132], R = [162, 184, 206];
     const mainXs = [...L, ...R], mainStates = [h1, h2, h3, h4, h5, h6];
 
-    let svg = `<svg viewBox="0 0 280 130" width="${size}" height="${(size * 130 / 280).toFixed(1)}" xmlns="http://www.w3.org/2000/svg">`;
+    let svg = `<svg viewBox="0 0 280 130" width="${size}" height="${(size * 130 / 280).toFixed(1)}" style="max-width:100%;height:auto;display:block" xmlns="http://www.w3.org/2000/svg">`;
 
     // Body: head joint, body joint and foot joint with a highlight strip
     svg += `<rect x="${tubeLeft}" y="${tubeY}" width="${tubeRight - tubeLeft}" height="${tubeH}" rx="${tubeH / 2}" fill="${HOUSING}" stroke="${HOUSING_EDGE}" stroke-width="1.5"/>`;
@@ -763,6 +856,8 @@ const Graphics = (() => {
     // Rods that carry the key cups
     svg += `<line x1="80" y1="${tubeY + 4}" x2="210" y2="${tubeY + 4}" stroke="${HOUSING_EDGE}" stroke-width="1"/>`;
     svg += `<line x1="80" y1="${tubeY + tubeH - 4}" x2="250" y2="${tubeY + tubeH - 4}" stroke="${HOUSING_EDGE}" stroke-width="1"/>`;
+    svg += `<text x="110" y="${tubeY - 28}" font-size="7" font-weight="700" fill="${INK_DIM}" text-anchor="middle">LH</text>`;
+    svg += `<text x="184" y="${tubeY - 28}" font-size="7" font-weight="700" fill="${INK_DIM}" text-anchor="middle">RH</text>`;
 
     // B natural lever (above) and thumb Bb lever (below)
     svg += `<line x1="60" y1="${tubeY}" x2="60" y2="${tubeY - 14}" stroke="${INK_DIM}" stroke-width="1"/>`;

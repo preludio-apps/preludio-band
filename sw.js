@@ -1,4 +1,4 @@
-const CACHE = 'preludio-band-v119';
+const CACHE = 'preludio-band-v135';
 const FILES = [
   './',
   './index.html',

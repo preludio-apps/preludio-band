@@ -11,6 +11,10 @@
 //
 // fingeringState for trumpet/euphonium: [v1, v2, v3]
 //   true = valve pressed
+//
+// fingeringState for clarinet (Boehm, simplified app slots):
+//   [thumb, L1, L2, L3, R1, R2, R3, RH-pinky(F/C), register, LH-pinky(E/B), A-key]
+//   true = key closed/pressed. undefined/null = key not shown.
 
 const CURRICULUM = {
 
@@ -107,8 +111,8 @@ const CURRICULUM = {
         accidental: null,
         freq: 349.23,
         fingeringState: [false, false, false],
-        description: 'Your first note — no valves, just the open tube.',
-        prompt: 'No valves. Buzz a steady, centred pitch — this open note is your home base.'
+        description: 'G — open, no valves. Step up from F.',
+        prompt: 'No valves. Buzz a steady, centred pitch.'
       },
       {
         id: 'tr-6',
@@ -532,8 +536,8 @@ const CURRICULUM = {
         accidental: null,
         freq: 440.00,
         fingeringState: [true, true, true, true, true, true, true, false, true, true],
-        description: 'B — the clarion register! Thumb hole closed, all fingers down, register key, and the left little-finger E key.',
-        prompt: 'Thumb hole closed + all left and right fingers down + register key. Add the left little-finger E key.'
+        description: 'B — clarion register. Thumb, all six main fingers, register key, and the low E/B pinky key.',
+        prompt: 'Thumb + all six fingers down + register key. Add the low E/B pinky key.'
       },
       {
         id: 'cl-8',
@@ -545,8 +549,8 @@ const CURRICULUM = {
         accidental: null,
         freq: 466.16,
         fingeringState: [true, true, true, true, true, true, true, true, true, false],
-        description: 'C — same as B but switch to the right little-finger F key. All fingers stay down.',
-        prompt: 'Thumb hole closed + all fingers down + register key. Press the right little-finger F key instead of the left.'
+        description: 'C — clarion register. Thumb, all six main fingers, register key, and the right-hand pinky key shown.',
+        prompt: 'Thumb + all six fingers down + register key. Use the right-hand pinky key shown in the diagram.'
       },
       {
         id: 'cl-song-5', type: 'song',
@@ -1214,7 +1218,7 @@ const CURRICULUM = {
         accidental: null,
         freq: 174.61,
         fingeringState: 1,
-        description: 'Your first note — F in 1st position, the third harmonic of the open horn.',
+        description: 'F — 1st position, the third harmonic. Step up from Eb.',
         prompt: '1st position. F is the 3rd harmonic. Faster air than the low notes.'
       },
       {
@@ -1582,7 +1586,7 @@ const CURRICULUM = {
         accidental: null,
         freq: 174.61,
         fingeringState: [false, false, false],
-        description: 'Your first note — open, the 3rd harmonic.',
+        description: 'F — open, the 3rd harmonic. Step up from Eb.',
         prompt: 'No valves. F is the 3rd harmonic. Faster air.'
       },
       {
@@ -1762,8 +1766,8 @@ const CURRICULUM = {
         accidental: null,
         freq: 87.31,
         fingeringState: [false, false, false],
-        description: 'Your first note — open, the 3rd harmonic of the Bb bugle.',
-        prompt: 'No valves. First note on the staff.'
+        description: 'F — open, the 3rd harmonic of the Bb bugle. Step up from Eb.',
+        prompt: 'No valves. Faster air than the low notes.'
       },
       {
         id: 'tu-6',

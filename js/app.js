@@ -3475,13 +3475,14 @@ function startSongAudioPlayback(inst, lesson) {
   audio.preload = 'auto';
   APP.audioPlaybackAudio = audio;
 
-  // Four-beat visual count-in, then start the recording and the note
+  // Four-beat visual + audible count-in, then start the recording and the note
   // highlighting together.
   let beatCount = 0;
   function tick() {
     beatEls.forEach(el => el.classList.remove('active'));
     if (beatCount < 4) {
       if (beatEls[beatCount]) beatEls[beatCount].classList.add('active');
+      AudioEngine.playClick(beatCount === 0);
       beatCount++;
     } else {
       clearInterval(APP.audioPlaybackInterval);
@@ -4105,10 +4106,17 @@ function runPlaySequence(inst, lesson) {
 
 // ── SONG SEQUENCE ──────────────────────────────────────────────────────
 function runSongSequence(inst, lesson) {
+  stopPlaySequence();
   const noteIds = lesson.noteIds;
   const durations = getNoteDurations(lesson);
   const gaps = Array.isArray(lesson.gaps) ? lesson.gaps : [];
   const msPerBeat = msPerBeatAt(lesson.bpm || 100, APP.songSpeed);
+  // 4-beat count-in so the player can get ready before the first note.
+  for (let c = 0; c < 4; c++) {
+    const t = setTimeout(() => { AudioEngine.playClick(c === 0); }, c * msPerBeat);
+    APP.playSequenceTimeouts.push(t);
+  }
+  const countInMs = 4 * msPerBeat;
   let beat = 0;
   noteIds.forEach((id, i) => {
     const note = findLessonById(APP.instrumentId, id);
@@ -4121,7 +4129,7 @@ function runSongSequence(inst, lesson) {
         AudioEngine.playChord(chordFreqs, inst.fingeringType, seconds);
       }
       if (note) AudioEngine.playInstrumentNote(note.freq, inst.fingeringType, seconds);
-    }, start * msPerBeat);
+    }, countInMs + start * msPerBeat);
     APP.playSequenceTimeouts.push(tn);
   });
 }
